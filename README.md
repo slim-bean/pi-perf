@@ -9,7 +9,7 @@ heap profiling to Grafana Pyroscope. Designed for lag that grows over hours.
 pi install git:github.com/slim-bean/pi-perf
 ```
 
-To pin this release, use `git:github.com/slim-bean/pi-perf@v0.3.2`.
+To pin this release, use `git:github.com/slim-bean/pi-perf@v0.3.3`.
 Run `/reload` in an already-running session. Pi clones the package, installs its
 runtime dependencies, and registers it in your personal settings. Use only one
 installation source: remove a previous local-checkout package entry if switching
@@ -370,6 +370,10 @@ toward terminal/OS behavior, but is not by itself proof. Heap snapshots, native
 process samples, or terminal-side profiling may be needed next.
 
 ## Development
+
+The development host pins a vulnerable minimatch. The temporary npm override
+selects 11.0.9 (glob compilation, escaping and cache fixes); remove it once the
+host selects a fixed version. This does not change an installed Pi host.
 
 ```sh
 npm run typecheck
