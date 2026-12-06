@@ -9,7 +9,7 @@ heap profiling to Grafana Pyroscope. Designed for lag that grows over hours.
 pi install git:github.com/slim-bean/pi-perf
 ```
 
-To pin this release, use `git:github.com/slim-bean/pi-perf@v0.3.4`.
+To pin this release, use `git:github.com/slim-bean/pi-perf@v0.3.5`.
 Run `/reload` in an already-running session. Pi clones the package, installs its
 runtime dependencies, and registers it in your personal settings. Use only one
 installation source: remove a previous local-checkout package entry if switching
@@ -372,7 +372,7 @@ process samples, or terminal-side profiling may be needed next.
 ## Development
 
 The development host pins a vulnerable minimatch. The temporary npm override
-selects 11.0.9 (glob compilation, escaping and cache fixes); remove it once the
+selects 11.0.10 (glob compilation, escaping and cache fixes); remove it once the
 host selects a fixed version. This does not change an installed Pi host.
 
 ```sh
@@ -393,3 +393,5 @@ touching the user's auth file.
 MIT.
 
 The development lock also overrides `cross-spawn` to 7.1.2 to fix [Windows batch argument injection](https://github.com/advisories/GHSA-ghv9-86vm-4v8m). Version 8 removes the default callable/`.sync` API required by the pinned host, so this selects the newest compatible 7.x fix; remove the override when the host pins a fixed version. It does not update an installed Pi host. Windows runtime behavior is not validated by Linux tests.
+
+Minimatch 11.0.10 fixes [shared-cache isolation](https://github.com/advisories/GHSA-3924-r96c-gp9w). Regression tests exercise cache mutation isolation. This source update does not change an independently installed Pi host.
