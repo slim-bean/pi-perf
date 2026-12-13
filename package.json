@@ -1,6 +1,6 @@
 {
   "name": "pi-perf",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "description": "Low-noise Pi process diagnostics and opt-in continuous profiling with Grafana Pyroscope.",
   "type": "module",
   "license": "MIT",
@@ -46,7 +46,7 @@
   },
   "devDependencies": {
     "@earendil-works/pi-coding-agent": "^1.6.0",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "pprof-format": "^2.4.1",
     "tsx": "^4.20.0",
     "typescript": "^7.0.0"
