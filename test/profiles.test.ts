@@ -64,7 +64,16 @@ test("native SDK emits gzipped pprof, forwards auth, guards ownership, and resta
       assert.ok(profileName.includes(`otel.scope.version=${lockedSdkVersion}`));
       assert.ok(profileName.includes("otel.scope.name=com.grafana.pyroscope/nodejs"));
       assert.ok(profileName.includes(`process.runtime.version=${process.versions.node}`));
-      const decoded = Profile.decode(gunzipSync(r.bytes));
+      const bytes = gunzipSync(r.bytes);
+      const decoded = Profile.decode(bytes);
+      // SDKs can add protobuf fields without changing the profile contract.
+      // The v3 decoder must skip both an unknown length-delimited field (100)
+      // and a known field (sample_type, 1) carrying an incompatible wire type,
+      // rather than corrupting adjacent real native samples or string indices.
+      const extended = Profile.decode(Buffer.concat([bytes, Buffer.from([0xa2, 0x06, 0x00, 0x08, 0x01])]));
+      assert.deepEqual(extended.sampleType, decoded.sampleType);
+      assert.deepEqual(extended.sample, decoded.sample);
+      assert.deepEqual(extended.stringTable.strings, decoded.stringTable.strings);
       // Exercise the formatter against actual SDK bytes, including its async
       // serializer: sample values and string indices must survive a round trip.
       const roundTrip = Profile.decode(await decoded.encodeAsync());

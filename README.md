@@ -9,29 +9,28 @@ heap profiling to Grafana Pyroscope. Designed for lag that grows over hours.
 pi install git:github.com/slim-bean/pi-perf
 ```
 
-To pin this release, use `git:github.com/slim-bean/pi-perf@v0.3.7`.
+To pin this release, use `git:github.com/slim-bean/pi-perf@v0.3.8`.
 Run `/reload` in an already-running session. Pi clones the package, installs its
 runtime dependencies, and registers it in your personal settings. Use only one
 installation source: remove a previous local-checkout package entry if switching
 to the Git install, rather than loading both copies.
 
 Requires Node 22.23.4+ (the profiling SDK's declared minimum). Full smoke tests,
-including native profiling and SDK-version labels, passed against Pi 1.6.0 and
-SDK 0.7.1 on Linux with Node 22.22.3. That test runtime is below the SDK's
-supported minimum; these results do not establish supported-runtime coverage.
+including native CPU/wall/heap profiling, SDK-version labels, reload and shutdown,
+passed against Pi 1.10.0 and SDK 0.7.2 on Linux x64 with Node 22.24.0.
 Local collection was also verified in Pi 1.2.0. The earlier SDK 0.6.5 was verified
-on macOS ARM64 with Node 26.3; SDK 0.7.1 has not yet been retested on macOS.
+on macOS ARM64 with Node 26.3; SDK 0.7.2 has not yet been retested on macOS.
 
 ### Why the native dependency?
 
 The extension uses Grafana's [`@pyroscope/nodejs`](https://github.com/grafana/pyroscope-nodejs)
 SDK, which depends on the open-source `@datadog/pprof` sampling engine. This is
 not a Datadog agent or backend integration; profiles go only to your configured
-Pyroscope/Alloy endpoint. The pinned dependency ships prebuilt native binaries
-and its npm install script is a no-op. **No `npm rebuild` is needed.** Continuous
-profiling requires a matching binary for your Node ABI/platform; rebuilding via
-that no-op install script will not fix an unsupported combination. Local process
-diagnostics do not load the native profiler.
+Pyroscope/Alloy endpoint. The pinned dependency ships prebuilt native binaries,
+has no install hook and disables implicit node-gyp installation. **No `npm rebuild`
+is needed.** Continuous profiling requires a matching binary for your Node
+ABI/platform; installing again will not fix an unsupported combination. Local
+process diagnostics do not load the native profiler.
 
 For development only, clone the repository, run `npm ci --ignore-scripts`, and
 register the checkout with `pi install .`.
@@ -99,7 +98,7 @@ a CLI-only `--tui-mode` override can differ. Use
 Restart collection after changing settings. Without other extensions:
 `pi --no-extensions -e ~/projects/pi-extensions/pi-perf/src/index.ts`.
 
-SDK 0.7.1 has no upload timeout option. A private, authenticated loopback relay
+SDK 0.7.2 has no upload timeout option. A private, authenticated loopback relay
 bounds uploads to two streaming requests, 32 MiB each, with a 5-second deadline.
 There are no retries or queued profiles. Upload failures are counted, and local
 diagnostics continue. Shutdown may take roughly 10 seconds if a current and a
@@ -372,7 +371,7 @@ process samples, or terminal-side profiling may be needed next.
 ## Development
 
 The development host pins a vulnerable minimatch. The temporary npm override
-selects 11.0.12 (glob compilation, escaping and cache fixes); remove it once the
+selects 11.0.13 (glob compilation, escaping, cache and brace-alternative fixes); remove it once the
 host selects a fixed version. This does not change an installed Pi host.
 
 ```sh
@@ -394,4 +393,9 @@ MIT.
 
 The development lock also overrides `cross-spawn` to 7.1.2 to fix [Windows batch argument injection](https://github.com/advisories/GHSA-ghv9-86vm-4v8m). Version 8 removes the default callable/`.sync` API required by the pinned host, so this selects the newest compatible 7.x fix; remove the override when the host pins a fixed version. It does not update an installed Pi host. Windows runtime behavior is not validated by Linux tests.
 
-Minimatch 11.0.12 retains the [shared-cache isolation](https://github.com/advisories/GHSA-3924-r96c-gp9w) fix and corrects normalized inherited-option cache keys. The development lock also overrides `semver` to 7.8.6 for [range-parser denial of service](https://github.com/advisories/GHSA-rfgr-cjwv-66j6); remove the override once the host selects a fixed version. Tests cover cache isolation, avoidance of the backtracking comparator expression, Unicode comparator boundaries and long prefixes. This does not update an independently installed Pi host.
+Minimatch 11.0.13 retains the [shared-cache isolation](https://github.com/advisories/GHSA-3924-r96c-gp9w) fix and corrects normalized inherited-option cache keys. The development lock also overrides `semver` to 7.8.6 for [range-parser denial of service](https://github.com/advisories/GHSA-rfgr-cjwv-66j6); remove the override once the host selects a fixed version. Tests cover cache isolation, avoidance of the backtracking comparator expression, Unicode comparator boundaries and long prefixes. Brace-alternative regression tests also prevent unmatched brackets in different
+alternatives from being combined into an unintended character class. The
+pprof-format 3 development decoder is exercised against actual SDK uploads,
+including unknown/mistyped protobuf fields and lossless async round trips.
+These overrides do not patch matcher/semver code embedded in Pi's prebundled CLI
+or update an independently installed Pi host.
